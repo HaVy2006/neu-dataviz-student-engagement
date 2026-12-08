@@ -1,0 +1,219 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Predicting Student Engagement Through Classroom Behaviour and Learning Activities%
+\thanks{Course: Data Visualization --- Instructor: Ngo Thai Hoa.}}
+
+\author{\IEEEauthorblockN{Ha-Vy Nguyen (Student ID: 11247374)}
+\IEEEauthorblockA{\textit{Faculty of Data Science and Artificial Intelligence} \\
+\textit{National Economics University}\\
+Hanoi, Vietnam \\
+11247374@st.neu.edu.vn}
+}
+
+\maketitle
+
+\begin{abstract}
+Student engagement behaviours recorded in Learning Management Systems (LMS) provide valuable information for understanding and predicting academic performance. This study investigates the relationship between student engagement and academic performance using the xAPI-Edu-Data dataset, which initially contained 480 records and was reduced to 478 valid student records after data preprocessing. The study combines exploratory visual analysis in Microsoft Power BI with machine learning techniques implemented in Python using scikit-learn. First, visual analysis examines differences in four engagement indicators across three academic performance levels: Low, Middle, and High. The results show that resource visits and classroom participation increase considerably with academic performance, while frequent absences are more common among Low-performing students. Second, a Random Forest classifier is developed using 16 input features and evaluated through a stratified 80:20 train-test split. The model achieves an accuracy of 76.04\% and a macro F1-score of 0.77, with a recall of 0.92 for the Low performance group. Finally, Permutation Feature Importance identifies StudentAbsenceDays, VisITedResources, and raisedhands as the three most influential predictors. These findings highlight the potential of combining visual analytics and machine learning to identify student engagement patterns and provide supporting insights for data-informed educational interventions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Learning Management Systems, student engagement, academic performance, exploratory data analysis, Power BI, Random Forest, Permutation Feature Importance
+\end{IEEEkeywords}
+
+\section{Introduction}
+Academic performance is an important indicator of students' learning outcomes. Understanding the factors associated with academic performance can help educators identify students' learning needs and develop more effective teaching strategies. In digital learning environments, students' learning activities can be monitored through Learning Management Systems (LMS), providing valuable information about their participation and engagement during the learning process. Student engagement can be reflected through various learning behaviours, such as participating in classroom discussions, raising hands, accessing learning resources, and viewing course announcements. These activities provide insights into how students interact with learning materials and participate in the educational process. However, students may demonstrate different behavioural patterns depending on their academic performance levels. Identifying these differences can help educators better understand students' learning behaviours.
+
+With the development of educational data mining and machine learning, educational data can also be analysed to identify patterns and predict academic performance. Classification algorithms, such as Random Forest, can be used to examine relationships between behavioural features and students' academic performance. In addition, feature importance techniques can help identify which behavioural features contribute most to the model's predictive performance.
+
+This study uses the xAPI-Edu-Data dataset, which contains student records collected through the Kalboard 360 Learning Management System. The dataset includes demographic information, academic background, learning behaviours, and academic performance. By analysing these data, the study aims to explore differences in student behaviours across academic performance levels and investigate the potential of machine learning techniques for predicting academic performance. The study addresses three research questions: (1) How do students' participation behaviours and learning activities differ across academic performance levels? (2) How effectively can a Random Forest classifier predict academic performance levels using students' behavioural features? (3) Which behavioral features are the most critical drivers in the Random Forest model's decisions, and how can these insights be translated into actionable strategies for educators? To address these questions, the study combines exploratory data analysis and machine learning. Data visualizations are used to examine behavioural patterns and compare student groups, while a Random Forest classifier is developed to predict academic performance levels. Permutation Importance is then applied to identify the behavioural features that contribute most to the model's predictive performance.
+
+The findings aim to provide a better understanding of the relationship between student engagement behaviours and academic performance, as well as demonstrate how educational data analysis can support data-informed decision-making in educational settings.
+
+\section{Related Work}
+Educational Data Mining (EDM) focuses on analysing educational data to understand students' learning behaviours and academic performance. Learning Management Systems (LMS) provide valuable data about students' interactions with learning resources and educational activities. Amrieh, Hamtini, and Aljarah \cite{b1} introduced the xAPI-Edu-Data dataset, collected through the Kalboard 360 LMS using Experience API (xAPI). The dataset includes behavioural indicators such as raising hands, visiting learning resources, viewing announcements, and participating in discussions. These features provide opportunities to investigate the relationship between student engagement behaviours and academic performance. In a subsequent study, Amrieh et al. \cite{b2} explored machine learning approaches for predicting student performance using educational and behavioural data.
+
+Visual Learning Analytics complements predictive modelling by presenting educational data through visual representations that help users identify patterns and compare student groups. Visualizations such as clustered column charts, stacked column charts, and box plots can be used to examine differences in learning behaviours, attendance, and demographic characteristics across academic performance levels. These visual approaches help make patterns in educational datasets more accessible and interpretable than relying solely on numerical summaries.
+
+Random Forest, introduced by Breiman \cite{b3}, is an ensemble learning algorithm that combines multiple decision trees to improve predictive performance. Its ability to capture nonlinear relationships makes it suitable for analysing complex patterns in educational datasets. However, understanding how individual features contribute to model predictions is also important. Permutation Feature Importance provides a model-agnostic approach to feature evaluation by measuring the change in model performance after randomly shuffling a feature. Fisher, Rudin, and Dominici \cite{b4} further discuss the interpretation and limitations of variable importance methods. In this study, Random Forest is used to predict academic performance levels, while Permutation Importance is applied to identify the behavioural features that contribute most to the model's predictive performance.
+
+\section{Data and Method}
+
+\subsection{Data Overview}
+The xAPI-Edu-Data dataset was obtained directly from Kaggle. It was originally collected through the Kalboard 360 Learning Management System (LMS), using Experience API (xAPI) to track students' learning activities and interactions with educational resources.
+
+The original dataset contains 480 student records and 17 columns. These columns cover three main categories of information: demographic features, academic background features, and behavioural features. Demographic features include gender and nationality, while academic background features describe students' educational stages, grade levels, and subjects. Behavioural features capture students' participation and engagement in learning activities.
+
+This study focuses particularly on four numerical behavioural features:
+\begin{itemize}
+\item \textit{raisedhands}: The number of times a student raises their hand during class.
+\item \textit{VisITedResources}: The number of times a student accesses learning resources.
+\item \textit{AnnouncementsView}: The number of times a student views course announcements.
+\item \textit{Discussion}: The number of times a student participates in discussions.
+\end{itemize}
+
+The target variable is \textit{Class}, which represents students' academic performance and consists of three categories: Low (L), Middle (M), and High (H). These categories are used as the prediction labels in the Random Forest classification model.
+
+Descriptive statistics were used to examine the four behavioural features in the original dataset. As shown in Table~\ref{tab1}, all four variables have values within a range of approximately 0 to 100. Their means are 46.78 for \textit{raisedhands}, 54.80 for \textit{VisITedResources}, 37.92 for \textit{AnnouncementsView}, and 43.28 for \textit{Discussion}. These statistics provide an initial overview of students' participation patterns before further analysis.
+
+\begin{table}[htbp]
+\caption{Descriptive Statistics of Behavioural Features}
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Feature} & \textbf{Count} & \textbf{Mean} & \textbf{Min} & \textbf{Max} \\
+\hline
+raisedhands & 480 & 46.78 & 0 & 100 \\
+\hline
+VisITedResources & 480 & 54.80 & 0 & 100 \\
+\hline
+AnnouncementsView & 480 & 37.92 & 0 & 100 \\
+\hline
+Discussion & 480 & 43.28 & 0 & 100 \\
+\hline
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+\subsection{Data Preprocessing}
+Data preprocessing was carried out to ensure data consistency, eliminate redundant entries, and prepare inputs for both visual exploration in Power BI and classification modeling in Python: (1) Missing Value Inspection: All 17 columns across the 480 raw records were checked for missing values (Table~\ref{tab2}), confirming zero missing (NaN/null) entries; therefore, no imputation or missing-data filtering was needed. (2) Numerical Range Validation: Minimum, maximum, and summary statistics of the four numerical behavioural variables were inspected and confirmed to lie within valid activity bounds (0--100) without anomalous or out-of-range values requiring correction. (3) Categorical Standardization: Leading and trailing whitespace was trimmed from text attributes, and inconsistent country labels and spelling variants across nationality and birth-place fields (such as KW/KuwaIT, lebanon, and venzuela) were standardized to unified category names so visual aggregations and encodings remain consistent. (4) Duplicate Removal: Exact duplicate rows were inspected and 2 redundant records were removed, leaving 478 clean student records across 17 columns for downstream analysis. (5) Feature Encoding \& Train--Test Preparation: The target label \textit{Class} ($y$) was separated from the 16 predictor attributes ($X$), and categorical predictors were encoded into numerical codes using \textit{OrdinalEncoder} from scikit-learn before splitting into training and testing sets (80\% train / 20\% test, stratified by \textit{Class}), while exporting the cleaned dataset for Power BI visualization.
+
+\begin{table}[htbp]
+\caption{Missing Value Inspection Across All 17 Columns}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Dataset Scope} & \textbf{Total Columns} & \textbf{Missing Values} \\
+\hline
+Raw Records ($N = 480$) & 17 & 0 \\
+\hline
+\end{tabular}
+\label{tab2}
+\end{center}
+\end{table}
+
+\subsection{Exploratory Data Analysis (EDA)}
+Exploratory Data Analysis (EDA) was conducted using Microsoft Power BI to examine the distribution of academic performance levels and explore differences in student engagement behaviours. After data preprocessing, the dataset contained 478 valid student records, with no missing values and two duplicate records removed. Among the three academic performance groups, the Middle group had the largest number of students (211), followed by the High group (142) and the Low group (125).
+
+To address RQ1, a clustered column chart (Fig.~\ref{fig1}) was developed to compare the average values of four behavioural indicators across the Low, Middle, and High performance groups: \textit{raisedhands}, \textit{VisITedResources}, \textit{Discussion}, and \textit{AnnouncementsView}. The results show a consistent upward trend across all four indicators as academic performance increases. Students in the High group generally demonstrate higher levels of engagement than those in the Middle and Low groups. In particular, \textit{VisITedResources} and \textit{raisedhands} show more pronounced differences across the three performance groups, suggesting that access to learning resources and classroom participation are closely associated with academic performance. Meanwhile, \textit{Discussion} is relatively prominent compared with the other behavioural indicators within the Low performance group. Overall, these findings suggest that students with higher academic performance tend to participate more actively in classroom activities and make greater use of available learning resources.
+
+\begin{figure}[htbp]
+\centerline{\framebox{\parbox{0.85\columnwidth}{\centering\vspace{1.2cm}Placeholder for Fig. 1: Average of Each Engagement Behaviour Across Performance Levels\vspace{1.2cm}}}}
+\caption{Average of each engagement behaviour across academic performance levels.}
+\label{fig1}
+\end{figure}
+
+A 100\% stacked column chart was also used to examine student absence patterns across academic performance levels. The chart compares the proportions of students with fewer than seven and more than seven days of absence. The results show that students in the Low performance group have a higher proportion of absences exceeding seven days, whereas the High performance group is predominantly composed of students with fewer than seven days of absence. This pattern indicates an association between attendance and academic performance.
+
+Additional visualizations were created to examine other student characteristics, including gender, semester, topic, academic stage, and parental-related factors such as parental survey responses and school satisfaction. These analyses provide supplementary context for understanding the dataset and the distribution of students across performance groups. However, the main discussion focuses on engagement behaviours, as they are more directly related to the research objectives.
+
+\subsection{Machine Learning Methods}
+To predict students' academic performance levels and identify the most influential features, a supervised classification approach was implemented in Python using the scikit-learn library. The target variable was \textit{Class}, representing three performance levels: Low (L), Middle (M), and High (H), while the input consisted of 16 demographic, academic, behavioural, and parental-related features.
+
+A Random Forest Classifier was selected as the predictive model. The model was configured with 200 decision trees (\texttt{n\_estimators=200}) and a fixed random state of 42 (\texttt{random\_state=42}) to ensure reproducibility. Random Forest combines predictions from multiple decision trees, allowing it to capture nonlinear relationships and interactions among the input features. The model was used to classify students into the three academic performance levels based on their recorded characteristics and engagement behaviours.
+
+Before model training, the target variable (\textit{Class}) was separated from the input features ($X$). Categorical input features were converted into numerical representations using \textit{OrdinalEncoder}. The cleaned dataset, containing 478 records and 16 input features, was then divided into training and testing sets using an 80:20 ratio. Specifically, 382 records were used for training and 96 records for testing. Stratified sampling (\texttt{stratify=y}) was applied to preserve the class distribution across both subsets, while \texttt{random\_state=42} was used to ensure consistent data splitting.
+
+The model's predictive performance was evaluated using the held-out test set of 96 records. The evaluation included accuracy, precision, recall, and F1-score. Accuracy measures the overall proportion of correctly classified students, while precision and recall assess classification performance for each individual class. The F1-score provides a balance between precision and recall. In addition, a confusion matrix was used to examine the distribution of correct predictions and misclassifications across the three performance levels.
+
+Permutation Feature Importance (PFI) was applied to interpret the trained Random Forest model and identify which features contributed most to its predictive performance. Unlike impurity-based feature importance, this method evaluates feature relevance by measuring the decrease in model accuracy after randomly shuffling the values of one feature while keeping the others unchanged. The analysis was performed on the test set using 20 permutation repeats, with accuracy as the scoring metric and a random state of 42.
+
+For each feature, the mean decrease in accuracy and its standard deviation were calculated. Features with larger positive importance values indicate a greater contribution to the model's predictive performance, whereas values close to zero or below zero suggest that shuffling the feature did not reduce accuracy. The resulting importance scores were ranked and visualized in Power BI (Fig.~\ref{fig2}) to identify the most influential predictors, with particular attention to student engagement behaviours and attendance patterns.
+
+\section{Results}
+
+\subsection{Exploratory Data Analysis Findings (RQ1)}
+The exploratory analysis was conducted on 478 cleaned student records, with no missing values remaining after the removal of two duplicate records. The dataset consisted of three academic performance groups: Low (125 students), Middle (211 students), and High (142 students). The Middle group represented the largest proportion of the dataset.
+
+The Power BI visualizations revealed a consistent relationship between student engagement behaviours and academic performance. The average values of all four behavioural indicators (\textit{raisedhands}, \textit{VisITedResources}, \textit{Discussion}, and \textit{AnnouncementsView}) increased progressively from the Low group to the Middle group and reached their highest levels in the High group. This pattern suggests that students with higher academic performance generally demonstrate greater participation in classroom activities and learning processes.
+
+Among the four indicators, \textit{VisITedResources} and \textit{raisedhands} showed particularly noticeable differences between performance groups. The average number of resource visits increased from 18.42 in the Low group to 78.75 in the High group, while the average number of times students raised their hands increased from 16.84 to 70.29. These differences indicate that access to learning materials and active classroom participation are important behavioural characteristics associated with academic performance. Meanwhile, \textit{Discussion} had a relatively prominent average value of 31.12 within the Low group compared with its other engagement indicators.
+
+\begin{figure}[htbp]
+\centerline{\framebox{\parbox{0.85\columnwidth}{\centering\vspace{1.2cm}Placeholder for Fig. 2: Sum of Importance Mean Across Features\vspace{1.2cm}}}}
+\caption{Sum of importance mean for input predictors.}
+\label{fig2}
+\end{figure}
+
+Attendance patterns also differed across academic performance levels. The 100\% stacked column chart showed that students in the Low group had a higher proportion of absences exceeding seven days (above-7). In contrast, students in the High group were predominantly in the category with fewer than seven days of absence (under-7). This finding highlights a noticeable association between attendance and academic performance.
+
+Additional visual comparisons were conducted for gender, semester, course topics, academic stage, and parental-related factors. These visualizations provided supplementary information about the student population, while the main findings focused on engagement behaviours and attendance patterns in relation to RQ1.
+
+\subsection{Random Forest Classification Performance (RQ2)}
+The Random Forest classifier was evaluated on a test set of 96 student records. The model achieved an overall accuracy of 76.04\%, indicating that it correctly classified approximately three-quarters of the test observations. The macro-average F1-score was 0.77, while the weighted-average F1-score was 0.76, suggesting a reasonably balanced overall classification performance across the three academic performance groups.
+
+The classification results varied across individual classes. The Low group (L) achieved the strongest performance, with a precision of 0.85, recall of 0.92, and F1-score of 0.88. This indicates that the model was particularly effective at identifying students in the Low performance group. The High group (H) achieved an F1-score of 0.71, while the Middle group (M) achieved an F1-score of 0.72, showing comparatively lower classification performance for these two groups.
+
+The confusion matrix further illustrates the model's classification behaviour. Out of 29 actual High-performing students, 21 were correctly classified, while 8 were misclassified as Middle. For the Low group, 23 out of 25 students were correctly identified, with only 2 misclassified as Middle. For the Middle group, 29 out of 42 students were correctly classified, while 9 were predicted as High and 4 as Low.
+
+Overall, the results demonstrate that the Random Forest model can identify academic performance levels with a test accuracy of 76.04\%. However, the misclassifications between the Middle and High groups, as well as between the Middle and Low groups, indicate that distinguishing students in the Middle performance category remains a challenge.
+
+\subsection{Permutation Feature Importance (RQ3)}
+Permutation Feature Importance was used to identify which input features contributed most to the Random Forest model's predictive performance. The results revealed a clear difference between the three most influential features and the remaining predictors.
+
+\textit{StudentAbsenceDays} ranked first, with a mean importance score of 0.173437 and a standard deviation of 0.033958. This indicates that randomly shuffling attendance information resulted in the largest decrease in model accuracy among the evaluated features. It was followed by \textit{VisITedResources}, with a mean importance of 0.061458 (standard deviation = 0.031058), and \textit{raisedhands}, with a mean importance of 0.024479 (standard deviation = 0.022165).
+
+The remaining features had substantially smaller importance scores. For example, \textit{GradeID} (0.007292), \textit{Relation} (0.006771), \textit{Discussion} (0.006250), and \textit{StageID} (0.005208) showed relatively limited contributions to predictive performance compared with the top three features. Several other features had importance values close to zero or slightly negative, with the lowest value being $-0.024479$ for \textit{NationalITy}. These results suggest that shuffling these features did not lead to a consistent reduction in test accuracy.
+
+Overall, attendance was the most influential predictor in the Random Forest model, followed by access to learning resources and classroom participation. Among the four behavioural indicators examined in RQ1, \textit{VisITedResources} and \textit{raisedhands} were the most prominent features according to Permutation Feature Importance. This provides additional evidence supporting the patterns observed in the exploratory analysis. However, these importance scores reflect the features' contribution to the model's predictive performance rather than causal effects on students' academic outcomes.
+
+\section{Discussion}
+The combination of exploratory visual analysis in Power BI, Random Forest classification, and Permutation Feature Importance provides complementary insights into the relationship between student engagement behaviours and academic performance.
+
+\subsection{Consistency Between Exploratory Analysis and Model Interpretation (RQ1 and RQ3)}
+The EDA findings and Permutation Feature Importance results show consistent patterns regarding the importance of attendance and student engagement. In the Power BI visualizations, students in the High performance group demonstrate substantially higher average resource visits (78.75) and hand-raising frequency (70.29) than students in the Low group (18.42 and 16.84, respectively). Similarly, attendance patterns indicate that students in the Low group have a higher proportion of absences exceeding seven days. These observations are consistent with the PFI results, in which \textit{StudentAbsenceDays} ranks first, followed by \textit{VisITedResources} and \textit{raisedhands}. This agreement suggests that attendance and active engagement are important indicators associated with academic performance in this dataset.
+
+\subsection{Differences Between Visual Patterns and Feature Importance}
+Although all four behavioural indicators increase from the Low group to the High group, their contributions to the Random Forest model are not equally important. In particular, \textit{Discussion} has a relatively low permutation importance score (0.006250), despite showing an increasing average across performance levels. This difference highlights the distinction between observing group-level patterns and evaluating a feature's contribution to predictive accuracy. A variable may show visible differences between groups without substantially improving the model's predictions when other features are already available. One possible explanation is that some engagement indicators contain overlapping predictive information. However, further correlation analysis would be required to establish whether this explains the relatively low importance of \textit{Discussion}.
+
+\subsection{Classification Performance and Misclassification Patterns (RQ2)}
+The Random Forest model achieved an accuracy of 76.04\% and a macro F1-score of 0.77 on the test set. Its strongest performance was observed in the Low group, with a recall of 0.92 and an F1-score of 0.88. This indicates that the model correctly identified most Low-performing students in the test set. However, classification performance was lower for the Middle and High groups, with F1-scores of 0.72 and 0.71, respectively. The confusion matrix shows that misclassifications occurred mainly between these two groups: 8 High-performing students were predicted as Middle, while 9 Middle-performing students were predicted as High. In addition, 4 Middle-performing students were classified as Low. These results suggest that distinguishing students in the Middle performance group remains a challenge for the model.
+
+\subsection{Implications for Educational Practice}
+The findings suggest that educators could pay particular attention to student attendance, access to learning resources, and classroom participation when monitoring learning progress. For example, students with frequent absences or limited access to learning materials could be considered for additional academic support, such as mentoring, follow-up activities, or guidance on using learning resources. Power BI dashboards could help educators monitor these indicators and identify patterns that may require further attention. However, these findings should be used as supporting information for educational decisions rather than as definitive evidence of individual student performance or learning difficulties.
+
+\section{Limitations}
+Several limitations should be considered when interpreting the findings of this study.
+
+\subsection{Dataset Size and Generalizability}
+The analysis was conducted using 478 student records from the xAPI-Edu-Data dataset, collected through the Kalboard 360 learning management system. Although the dataset provides useful behavioural and academic information, its relatively small size and specific educational context may limit the generalizability of the findings to other schools, institutions, or learning environments. Furthermore, the test set contained only 96 observations, meaning that the reported evaluation metrics may vary with different data splits.
+
+\subsection{Categorical Target and Attendance Representation}
+Academic performance was represented by three categories: Low, Middle, and High, rather than continuous numerical scores. This classification simplifies the prediction task but may conceal differences between students within the same performance group. Similarly, \textit{StudentAbsenceDays} was recorded using two categories (under-7 and above-7), which limits the ability to examine more detailed attendance patterns. More precise attendance records and continuous academic scores could provide additional information for future analysis.
+
+\subsection{Feature Encoding and Correlation}
+Categorical input features were transformed using \textit{OrdinalEncoder}. Although this approach allows categorical variables to be processed by the Random Forest model, the assigned numerical codes may introduce artificial ordering among nominal categories, such as nationality or course topic. In addition, individual Permutation Feature Importance measures may be affected by correlations or overlapping information between features. When related features contain similar predictive information, shuffling one feature may not substantially reduce model accuracy because other features can still provide similar information. Therefore, the importance scores should not be interpreted as independent or causal effects.
+
+\subsection{Model Evaluation and Interpretation}
+The Random Forest model was evaluated using a single stratified 80:20 train-test split without reported repeated cross-validation or external validation. Consequently, the accuracy and feature importance results represent performance on this particular test set and may not fully reflect performance on new student populations. Moreover, Permutation Feature Importance measures the effect of shuffling a feature on predictive accuracy; it does not establish that the feature directly causes changes in academic performance.
+
+\section{Conclusion}
+This study combined exploratory visual analysis in Microsoft Power BI with Random Forest classification and Permutation Feature Importance to investigate the relationship between student engagement behaviours and academic performance using the xAPI-Edu-Data dataset. After preprocessing, the final dataset contained 478 student records, 16 input features, and three academic performance categories: Low, Middle, and High.
+
+The exploratory analysis (RQ1) revealed that all four engagement indicators---\textit{raisedhands}, \textit{VisITedResources}, \textit{AnnouncementsView}, and \textit{Discussion}---increased progressively across the three performance groups. Students in the High group demonstrated higher levels of classroom participation and learning resource access than those in the Low group. Attendance patterns also differed considerably, with absences exceeding seven days more common among Low-performing students.
+
+Regarding predictive performance (RQ2), the Random Forest classifier achieved 76.04\% accuracy and a macro F1-score of 0.77 on the held-out test set. The model performed particularly well in identifying Low-performing students, achieving a recall of 0.92. However, distinguishing between Middle and High performance levels remained more challenging.
+
+For model interpretation (RQ3), Permutation Feature Importance identified \textit{StudentAbsenceDays} as the most influential predictor, followed by \textit{VisITedResources} and \textit{raisedhands}. These results reinforce the importance of attendance and active engagement indicators in understanding and predicting academic performance within the dataset.
+
+Overall, the findings demonstrate the value of combining visual analytics with machine learning to explore student engagement patterns and support data-informed educational decisions. Future research could use larger datasets collected across multiple institutions and academic periods, incorporate more detailed attendance and continuous grade information, and compare Random Forest with other classification algorithms. Further analysis using cross-validation and methods that account for correlated features could also improve the reliability of model evaluation and interpretation.
+
+\begin{thebibliography}{00}
+\bibitem{b1} E. A. Amrieh, T. Hamtini, and I. Aljarah, ``Preprocessing and analyzing educational data set using X-API for improving student's performance,'' in \textit{Proc. IEEE Jordan Conf. Appl. Electr. Eng. Comput. Technol. (AEECT)}, 2015, pp. 1--5.
+\bibitem{b2} E. A. Amrieh, T. Hamtini, and I. Aljarah, ``Mining educational data to predict student's academic performance using ensemble methods,'' \textit{Int. J. Database Theory Appl.}, vol. 9, no. 8, pp. 119--136, 2016.
+\bibitem{b3} L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, Oct. 2001.
+\bibitem{b4} A. Fisher, C. Rudin, and F. Dominici, ``All models are wrong, but many are useful: Learning a variable's importance by studying an entire class of prediction models simultaneously,'' \textit{J. Mach. Learn. Res.}, vol. 20, no. 177, pp. 1--81, 2019.
+\end{thebibliography}
+
+\end{document}
